@@ -1,0 +1,1 @@
+For this example we start with the lift_basic template. Configuration involves setting up the H2 database, configuring Squeryl and Record and setting up a JNDI datasource
