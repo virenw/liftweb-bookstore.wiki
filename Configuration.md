@@ -22,9 +22,7 @@ We have to use a Java Naming and Directory Interface (JNDI) data source for our 
 
 Add the following to **Boot.scala**
 
-`val first = List[String]("john")
-val last = List[String]("smith")`
-
+```Scala
 DefaultConnectionIdentifier.jndiName = Props.get("jndi.name") openOr "jdbc/bookstoredb"
 val ds = new InitialContext().lookup("java:comp/env/jdbc/bookstoredb").asInstanceOf[DataSource]
 SquerylRecord.initWithSquerylSession(Session.create(ds.getConnection(), new H2Adapter))
@@ -34,7 +32,7 @@ inTransaction {
 }
 //All Squeryl queries need to run in the context of a transaction
 //Configure a transaction around all HTTP requests
-`S.addAround(new LoanWrapper {
+S.addAround(new LoanWrapper {
   override def apply[T](f: => T): T = {
     val result = inTransaction {
       try {
@@ -49,4 +47,42 @@ inTransaction {
       case Left(exception) => throw exception
       }
     }
-})`
+})
+```
+
+Setup the JNDI datasource,
+
+1. Create a jetty-env.xml in WEB-INF containing the following,
+```xml
+<!DOCTYPE Configure PUBLIC "-//Jetty//Configure//EN" "http://www.eclipse.org/jetty/configure.dtd">
+<Configure class="org.eclipse.jetty.webapp.WebAppContext">
+    <New id="bookstoredb" class="org.eclipse.jetty.plus.jndi.Resource">
+        <Arg></Arg>
+        <Arg>jdbc/bookstoredb</Arg>
+        <Arg>
+            <New class="org.h2.jdbcx.JdbcDataSource">
+                <!--Set name="driverClass">org.h2.Driver</Set-->
+                <Set name="URL">jdbc:h2:lift_proto.db</Set>
+                <Set name="user">""</Set>
+                <Set name="password">""</Set>
+            </New>
+        </Arg>
+    </New>
+</Configure>
+```
+2. Add the following to web.xml
+```xml
+<resource-ref>
+  <description>My DataSource Reference</description>
+  <res-ref-name>jdbc/bookstoredb</res-ref-name>
+  <res-type>javax.sql.DataSource</res-type>
+  <res-auth>Container</res-auth>
+</resource-ref>
+```
+
+3. Add the following line to build.sbt to make jetty-env accessible to jetty.
+```Scala
+env in Compile := Some(file("./src/main/webapp/WEB-INF/jetty-env.xml") asFile)
+```
+
+That's it we are done with the configuration. Next we will look at the data models, snippets and views.
