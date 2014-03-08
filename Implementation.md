@@ -4,6 +4,7 @@ In this part 2 of the bookstore application we will define the data models and c
 The data model consists of the following entities, Author, Publisher and Book.
 
 **Note regarding Snippets**
+
 There is problem with Snippets not being found with HTML5. The HTML5 parser and one of your snippets is rendering with a "Class Not Found" error.
 The solution is to switch to the designer-friendly snippet invocation mechanism. 
 For example:
