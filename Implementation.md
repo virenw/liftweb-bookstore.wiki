@@ -30,6 +30,8 @@ In addition to this LiftScreen we created a add_author.html which contains the L
 
 We will list the authors in a table containing 3 columns, Name, Age and Birthday. For this we have created a snippet called Authors with the following list method,
 ```Scala
+//replace function (#>) is a CSS selector,
+//On the right side of the #> symbol is the content that you want to bind to that selector on the left side
 def list = "tr" #> Author.list.map( author => ".name" #> author.name & ".age" #> author.age.get
     & ".bday" #> birthdayToString(author.birthday))
 ```
