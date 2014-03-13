@@ -26,10 +26,19 @@ Add the following to **Boot.scala**
 DefaultConnectionIdentifier.jndiName = Props.get("jndi.name") openOr "jdbc/bookstoredb"
 val ds = new InitialContext().lookup("java:comp/env/jdbc/bookstoredb").asInstanceOf[DataSource]
 SquerylRecord.initWithSquerylSession(Session.create(ds.getConnection(), new H2Adapter))
+
 //in dev mode print schema
 inTransaction {
+  //uncomment following 2 lines to drop schema and create a new one.
+  //if you run the application for the first you want to create the schema by uncommenting these lines,
+  //after that comment them so the schema is drop and created again.
+  /*Bookstore.drop
+  Bookstore.create*/
+
+  //this statement prints the schema
   Bookstore printDdl
 }
+
 //All Squeryl queries need to run in the context of a transaction
 //Configure a transaction around all HTTP requests
 S.addAround(new LoanWrapper {
